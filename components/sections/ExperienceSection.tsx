@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import SketchHeading from "@/components/SketchHeading";
 import { Briefcase } from "lucide-react";
 import { experience } from "@/lib/experience";
 
@@ -18,7 +19,7 @@ export default function ExperienceSection() {
           <span className="icon-badge h-12 w-12">
             <Briefcase className="h-6 w-6" />
           </span>
-          <h2 className="scribble-underline text-4xl font-bold text-foreground sm:text-5xl">Experience</h2>
+          <SketchHeading>Experience</SketchHeading>
         </motion.div>
 
         <div className="space-y-8">

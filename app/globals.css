@@ -309,6 +309,21 @@ a {
   background-size: 100% 0.18em;
 }
 
+@keyframes draw-heading-underline {
+  from {
+    background-size: 0% 0.18em;
+  }
+  to {
+    background-size: 100% 0.18em;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .scribble-underline[data-entered="true"] {
+    animation: draw-heading-underline 650ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
 .sketch-link {
   position: relative;
 }

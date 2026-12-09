@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import SketchHeading from "@/components/SketchHeading";
 import { Code2 } from "lucide-react";
 
 const paragraphs = [
@@ -23,7 +24,7 @@ export default function AboutSection() {
           <span className="icon-badge h-12 w-12">
             <Code2 className="h-6 w-6" />
           </span>
-          <h2 className="scribble-underline text-4xl font-bold text-foreground sm:text-5xl">About Me</h2>
+          <SketchHeading>About Me</SketchHeading>
         </motion.div>
 
         <div className="sketch-card-strong tape mx-auto max-w-4xl rotate-[-0.6deg] p-6 sm:p-8">

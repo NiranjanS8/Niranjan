@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import SketchHeading from "@/components/SketchHeading";
 import { Layers } from "lucide-react";
 import { skillCategories, skillIconMap } from "@/lib/skills";
 
@@ -18,7 +19,7 @@ export default function SkillsSection() {
           <span className="icon-badge h-12 w-12">
             <Layers className="h-6 w-6" />
           </span>
-          <h2 className="scribble-underline text-4xl font-bold text-foreground sm:text-5xl">Skills &amp; Technologies</h2>
+          <SketchHeading>Skills &amp; Technologies</SketchHeading>
         </motion.div>
 
         <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">

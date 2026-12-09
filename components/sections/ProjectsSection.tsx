@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
+import SketchHeading from "@/components/SketchHeading";
 import { ArrowRight, ExternalLink, FolderGit2, Github } from "lucide-react";
 import { projects, getAlternatingProjects } from "@/lib/projects";
 
@@ -40,7 +41,7 @@ export default function ProjectsSection() {
           <span className="icon-badge h-12 w-12">
             <FolderGit2 className="h-6 w-6" />
           </span>
-          <h2 className="scribble-underline text-4xl font-bold text-foreground sm:text-5xl">Featured Projects</h2>
+          <SketchHeading>Featured Projects</SketchHeading>
         </motion.div>
 
         {/* Category Filter Bar */}

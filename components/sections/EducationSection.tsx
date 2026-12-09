@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import SketchHeading from "@/components/SketchHeading";
 import { GraduationCap, MapPin, Calendar, Award } from "lucide-react";
 
 export default function EducationSection() {
@@ -17,7 +18,7 @@ export default function EducationSection() {
           <span className="icon-badge h-12 w-12">
             <GraduationCap className="h-6 w-6" />
           </span>
-          <h2 className="scribble-underline text-4xl font-bold text-foreground sm:text-5xl">Education</h2>
+          <SketchHeading>Education</SketchHeading>
         </motion.div>
 
         <motion.div
