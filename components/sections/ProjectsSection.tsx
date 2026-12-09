@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import SketchHeading from "@/components/SketchHeading";
 import { ArrowRight, ExternalLink, FolderGit2, Github } from "lucide-react";
 import { projects, getAlternatingProjects } from "@/lib/projects";
@@ -20,6 +20,7 @@ export default function ProjectsSection() {
   const [activeFilter, setActiveFilter] = useState<CategoryFilter>("all");
   const [showAll, setShowAll] = useState(false);
   const [openingSlug, setOpeningSlug] = useState<string | null>(null);
+  const reduceMotion = useReducedMotion();
 
   const filteredProjects =
     activeFilter === "all"
@@ -49,6 +50,7 @@ export default function ProjectsSection() {
           {filterOptions.map((option) => (
             <button
               key={option.value}
+              aria-pressed={activeFilter === option.value}
               onClick={() => {
                 setActiveFilter(option.value);
                 setShowAll(false);
@@ -69,27 +71,27 @@ export default function ProjectsSection() {
           ))}
         </div>
 
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeFilter}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.25 }}
-            className="grid gap-7 md:grid-cols-2 xl:grid-cols-3"
-          >
-            {displayedProjects.map((project, index) => (
+        <div className="relative grid gap-7 md:grid-cols-2 xl:grid-cols-3">
+          <AnimatePresence mode="popLayout" initial={false}>
+            {displayedProjects.map((project) => (
               <motion.article
-                key={project.title}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.08 }}
-                className={`sketch-card group flex flex-col p-5 transition-transform duration-100 hover:rotate-1 hover:shadow-[6px_6px_0px_0px_var(--foreground)] sm:p-6 ${
-                  index % 3 === 1 ? "post-it-card rotate-[0.7deg] tack" : "rotate-[-0.6deg] tape"
-                }`}
+                key={project.slug}
+                layout={reduceMotion ? false : "position"}
+                initial={{ opacity: reduceMotion ? 1 : 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0, pointerEvents: "none" }}
+                transition={{
+                  opacity: { duration: reduceMotion ? 0 : 0.16 },
+                  layout: {
+                    duration: reduceMotion ? 0 : 0.35,
+                    ease: [0.16, 1, 0.3, 1],
+                  },
+                }}
+                className="min-w-0"
               >
-                <div className="flex flex-1 flex-col space-y-4">
+                <div className={`sketch-card group flex h-full flex-col space-y-4 p-5 transition-transform duration-100 hover:rotate-1 hover:shadow-[6px_6px_0px_0px_var(--foreground)] sm:p-6 ${
+                  projects.indexOf(project) % 3 === 1 ? "post-it-card rotate-[0.7deg] tack" : "rotate-[-0.6deg] tape"
+                }`}>
                   <div className="flex items-start justify-between">
                     <span className="icon-badge h-12 w-12 bg-card">
                       <FolderGit2 className="h-6 w-6" />
@@ -203,8 +205,8 @@ export default function ProjectsSection() {
                 </div>
               </motion.article>
             ))}
-          </motion.div>
-        </AnimatePresence>
+          </AnimatePresence>
+        </div>
 
         {filteredProjects.length > 6 && (
           <div className="mt-12 flex justify-center">
