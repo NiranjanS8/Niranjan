@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import type { ReactNode } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useInView, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
   Boxes,
@@ -46,16 +46,41 @@ const nodeStatus: Record<SystemNodeId, string> = {
   rag: "context grounded",
 };
 
-const activityFeed = [
-  "auth checked",
-  "cache hit",
-  "vector search",
-  "agent response",
-  "audit event saved",
-] as const;
+const requestSteps: { node: SystemNodeId | null; status: string }[] = [
+  { node: "client", status: "request queued" },
+  { node: "api", status: "routing request" },
+  { node: "auth", status: "verifying token" },
+  { node: "redis", status: "checking cache" },
+  { node: "sql", status: "fetching records" },
+  { node: "rag", status: "retrieving context" },
+  { node: null, status: "response ready" },
+];
 
 export default function HeroSection() {
   const [activeNode, setActiveNode] = useState<SystemNodeId | null>(null);
+  const sketchRef = useRef<HTMLDivElement>(null);
+  const inView = useInView(sketchRef, { amount: 0.5 });
+  const reduceMotion = useReducedMotion();
+  const [pageVisible, setPageVisible] = useState(true);
+  const [step, setStep] = useState(0);
+  const running = inView && pageVisible && !reduceMotion;
+  const currentStep = requestSteps[reduceMotion ? requestSteps.length - 1 : step];
+
+  useEffect(() => {
+    const updateVisibility = () => setPageVisible(!document.hidden);
+    updateVisibility();
+    document.addEventListener("visibilitychange", updateVisibility);
+    return () => document.removeEventListener("visibilitychange", updateVisibility);
+  }, []);
+
+  useEffect(() => {
+    if (!running) return;
+    const timeout = window.setTimeout(
+      () => setStep((value) => (value + 1) % requestSteps.length),
+      step === requestSteps.length - 1 ? 1800 : 1100,
+    );
+    return () => window.clearTimeout(timeout);
+  }, [running, step]);
 
   return (
     <section id="home" className="relative flex min-h-[86vh] items-center overflow-hidden px-4 pb-24 pt-24 sm:px-6 min-[744px]:min-h-[92vh]">
@@ -95,12 +120,12 @@ export default function HeroSection() {
               View Projects
               <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
             </button>
-            <a href="/Niranjan_Sankeshwari.pdf" target="_blank" rel="noopener noreferrer" title="Download Backend Resume" className="outline-button w-full sm:w-auto">
-              <Download className="mr-2 h-4 w-4" />
+            <a href="/Niranjan_Sankeshwari.pdf" target="_blank" rel="noopener noreferrer" title="Download Backend Resume" className="outline-button resume-button w-full sm:w-auto">
+              <Download className="resume-download-icon mr-2 h-4 w-4" aria-hidden="true" />
               Backend Resume
             </a>
-            <a href="/Niranjan_Sankeshwari_AI.pdf" target="_blank" rel="noopener noreferrer" title="Download AI Resume" className="outline-button w-full sm:w-auto">
-              <Download className="mr-2 h-4 w-4" />
+            <a href="/Niranjan_Sankeshwari_AI.pdf" target="_blank" rel="noopener noreferrer" title="Download AI Resume" className="outline-button resume-button w-full sm:w-auto">
+              <Download className="resume-download-icon mr-2 h-4 w-4" aria-hidden="true" />
               AI Resume
             </a>
           </motion.div>
@@ -113,6 +138,7 @@ export default function HeroSection() {
         </div>
 
         <motion.div
+          ref={sketchRef}
           initial={{ opacity: 0, rotate: 4, y: 24 }}
           animate={{ opacity: 1, rotate: -2, y: 0 }}
           transition={{ duration: 0.55, delay: 0.15 }}
@@ -132,6 +158,7 @@ export default function HeroSection() {
               <div
                 className="system-sketch-board"
                 data-active-node={activeNode ?? "none"}
+                data-flow-node={currentStep.node ?? "none"}
                 onPointerLeave={() => setActiveNode(null)}
               >
                 <div className="system-topology mx-auto">
@@ -144,7 +171,7 @@ export default function HeroSection() {
                     icon={<Code2 className="mx-auto h-6 w-6 text-[var(--secondary-accent)]" strokeWidth={2.7} />}
                   />
                   <div className="system-arrow-wrap" aria-hidden="true">
-                    <span className="system-packet system-packet-horizontal" />
+                    {running && currentStep.node === "api" && <span className="system-packet system-packet-horizontal" />}
                     <ArrowRight className="h-7 w-7 rotate-[-6deg] text-foreground" strokeWidth={3} />
                   </div>
                   <SystemNode
@@ -161,15 +188,18 @@ export default function HeroSection() {
                   <path className="system-line system-line-api" d="M128 4C128 18 128 28 128 48" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
                   <path className="system-line system-line-auth" d="M128 30C88 31 60 36 25 48" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
                   <path className="system-line system-line-rag" d="M128 30C168 31 196 36 231 48" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
-                  <circle className="system-packet-dot packet-to-auth" r="4" fill="currentColor">
-                    <animateMotion dur="2.8s" repeatCount="indefinite" path="M128 30C88 31 60 36 25 48" />
-                  </circle>
-                  <circle className="system-packet-dot packet-to-sql" r="4" fill="currentColor">
-                    <animateMotion dur="3.2s" begin="0.45s" repeatCount="indefinite" path="M128 4C128 18 128 28 128 48" />
-                  </circle>
-                  <circle className="system-packet-dot packet-to-rag" r="4" fill="currentColor">
-                    <animateMotion dur="3s" begin="0.9s" repeatCount="indefinite" path="M128 30C168 31 196 36 231 48" />
-                  </circle>
+                  {running && ["auth", "sql", "rag"].includes(currentStep.node ?? "") && (
+                    <motion.circle
+                      key={currentStep.node}
+                      className="system-packet-dot"
+                      r="4"
+                      fill="currentColor"
+                      style={{ offsetPath: `path("${currentStep.node === "auth" ? "M128 30C88 31 60 36 25 48" : currentStep.node === "sql" ? "M128 4C128 18 128 28 128 48" : "M128 30C168 31 196 36 231 48"}")` }}
+                      initial={{ offsetDistance: "0%", opacity: 0 }}
+                      animate={{ offsetDistance: "100%", opacity: [0, 1, 1, 0] }}
+                      transition={{ duration: 1, ease: "easeInOut" }}
+                    />
+                  )}
                 </svg>
 
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
@@ -210,7 +240,7 @@ export default function HeroSection() {
 
               <div className="system-status-card sketch-card mt-4 flex items-center justify-center gap-2 bg-card px-3 py-2">
                 <MessageSquareMore className="h-5 w-5 text-accent" strokeWidth={2.7} />
-                <ActivityStatus />
+                <ActivityStatus status={activeNode ? nodeStatus[activeNode] : currentStep.status} reduceMotion={!!reduceMotion} />
               </div>
             </div>
           </div>
@@ -274,29 +304,17 @@ function SystemNode({
   );
 }
 
-function ActivityStatus() {
-  const [feedIndex, setFeedIndex] = useState(0);
-
-  useEffect(() => {
-    const interval = window.setInterval(() => {
-      setFeedIndex((current) => (current + 1) % activityFeed.length);
-    }, 1650);
-
-    return () => window.clearInterval(interval);
-  }, []);
-
-  const activeStatus = activityFeed[feedIndex];
-
+function ActivityStatus({ status: activeStatus, reduceMotion }: { status: string; reduceMotion: boolean }) {
   return (
     <span className="system-status-text text-lg leading-5">
       <AnimatePresence mode="wait" initial={false}>
         <motion.span
           key={activeStatus}
           className="system-status-feed"
-          initial={{ opacity: 0, y: 8, rotate: -1 }}
+          initial={{ opacity: reduceMotion ? 1 : 0, y: reduceMotion ? 0 : 8 }}
           animate={{ opacity: 1, y: 0, rotate: 0 }}
-          exit={{ opacity: 0, y: -8, rotate: 1 }}
-          transition={{ duration: 0.22, ease: "easeOut" }}
+          exit={{ opacity: 0, y: reduceMotion ? 0 : -8 }}
+          transition={{ duration: reduceMotion ? 0 : 0.16, ease: "easeOut" }}
         >
           {activeStatus}
         </motion.span>

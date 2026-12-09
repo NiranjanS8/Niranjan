@@ -7,7 +7,7 @@ export default function Footer() {
         <div className="text-center md:text-left">
           <p className="inline-flex items-center gap-2 text-lg text-foreground/70">
             <Copyright className="h-4 w-4" />
-            <span>2026 Niranjan. All rights reserved.</span>
+            <span>2026 Niranjan.</span>
           </p>
         </div>
 

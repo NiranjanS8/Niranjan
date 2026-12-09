@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Menu, X, Sun, Moon } from "lucide-react";
 import { scrollToSection } from "@/lib/utils";
 import { flushSync } from "react-dom";
@@ -22,6 +22,7 @@ export default function NavBar() {
   const [activeSection, setActiveSection] = useState("home");
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [mounted, setMounted] = useState(false);
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     setMounted(true);
@@ -62,7 +63,7 @@ export default function NavBar() {
       setTheme(nextTheme);
     };
 
-    if (!(document as any).startViewTransition) {
+    if (reduceMotion || !(document as any).startViewTransition) {
       updateThemeClass();
       return;
     }
@@ -84,7 +85,8 @@ export default function NavBar() {
 
   return (
     <>
-      <nav
+      <motion.nav
+        layoutRoot
         className={`fixed left-0 right-0 top-0 z-50 transition-all duration-300 ${
           scrolled ? "border-b-2 border-dashed border-foreground bg-background/90" : "bg-transparent"
         }`}
@@ -103,12 +105,28 @@ export default function NavBar() {
                 <button
                   key={item.id}
                   onClick={() => scrollToSection(item.id)}
-                  data-active={activeSection === item.id}
-                  className={`sketch-link text-lg transition-colors hover:text-accent ${
+                  aria-current={activeSection === item.id ? "location" : undefined}
+                  className={`relative text-lg transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent ${
                     activeSection === item.id ? "text-accent" : "text-foreground"
                   }`}
                 >
                   {item.label}
+                  {activeSection === item.id && (
+                    <motion.span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -bottom-1 left-0 h-1.5 w-full origin-left text-accent"
+                      initial={{ scaleX: reduceMotion ? 1 : 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{
+                        duration: reduceMotion ? 0 : 0.45,
+                        ease: [0.25, 0.1, 0.25, 1],
+                      }}
+                    >
+                      <svg className="h-full w-full" viewBox="0 0 100 6" fill="none" preserveAspectRatio="none">
+                        <path d="M2 4Q27 1 51 3T98 2" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" />
+                      </svg>
+                    </motion.span>
+                  )}
                 </button>
               ))}
             </div>
@@ -118,15 +136,28 @@ export default function NavBar() {
               onClick={(e) => toggleTheme(e)}
               className="sketch-chip flex h-11 w-11 cursor-pointer items-center justify-center p-0 transition-transform duration-100 hover:rotate-[-3deg]"
               style={{ borderRadius: "55% 45% 52% 48% / 44% 54% 46% 56%" }}
-              aria-label="Toggle theme"
+              aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
               title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
             >
               {mounted ? (
-                theme === "dark" ? (
-                  <Sun className="h-5 w-5 text-accent" />
-                ) : (
-                  <Moon className="h-5 w-5 text-[var(--secondary-accent)]" />
-                )
+                <span className="relative block h-5 w-5" aria-hidden="true">
+                  <AnimatePresence initial={false}>
+                    <motion.span
+                      key={theme}
+                      className="absolute inset-0 flex items-center justify-center"
+                      initial={{ opacity: 0, rotate: reduceMotion ? 0 : -60, scale: reduceMotion ? 1 : 0.75 }}
+                      animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                      exit={{ opacity: 0, rotate: reduceMotion ? 0 : 60, scale: reduceMotion ? 1 : 0.75 }}
+                      transition={{ duration: reduceMotion ? 0 : 0.3, ease: [0.16, 1, 0.3, 1] }}
+                    >
+                      {theme === "dark" ? (
+                        <Sun className="h-5 w-5 text-accent" />
+                      ) : (
+                        <Moon className="h-5 w-5 text-[var(--secondary-accent)]" />
+                      )}
+                    </motion.span>
+                  </AnimatePresence>
+                </span>
               ) : (
                 <div className="h-5 w-5" />
               )}
@@ -142,7 +173,7 @@ export default function NavBar() {
             </button>
           </div>
         </div>
-      </nav>
+      </motion.nav>
 
       <AnimatePresence>
         {mobileMenuOpen ? (
@@ -157,6 +188,7 @@ export default function NavBar() {
               {sections.map((item, index) => (
                 <motion.button
                   key={item.id}
+                  aria-current={activeSection === item.id ? "location" : undefined}
                   initial={{ opacity: 0, y: 20 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.08 }}

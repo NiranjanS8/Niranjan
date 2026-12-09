@@ -1,11 +1,13 @@
 "use client";
 
 import { motion } from "framer-motion";
+import { useState } from "react";
 import SketchHeading from "@/components/SketchHeading";
 import { Briefcase } from "lucide-react";
 import { experience } from "@/lib/experience";
 
 export default function ExperienceSection() {
+  const [revealedEntries, setRevealedEntries] = useState<number[]>([]);
   return (
     <section id="experience" className="relative px-4 py-20 sm:px-6">
       <div className="relative z-10 mx-auto max-w-5xl">
@@ -26,14 +28,14 @@ export default function ExperienceSection() {
           {experience.map((item, index) => (
             <motion.div
               key={item.role}
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: index * 0.2 }}
-              className="relative border-l-[3px] border-dashed border-foreground pb-8 pl-6 last:pb-0 sm:pl-8"
+              viewport={{ once: true, amount: 0.2 }}
+              onViewportEnter={() => setRevealedEntries((entries) => entries.includes(index) ? entries : [...entries, index])}
+              data-revealed={revealedEntries.includes(index)}
+              className="experience-timeline-entry relative border-l-[3px] border-transparent pb-8 pl-6 last:pb-0 sm:pl-8"
             >
-              <div className="absolute -left-[12px] top-1">
-                <div className="h-5 w-5 rounded-full border-[3px] border-[var(--badge-border)] bg-accent shadow-[var(--timeline-dot-shadow)]" />
+              <span aria-hidden="true" className="experience-timeline-line absolute -left-[3px] bottom-0 top-0 border-l-[3px] border-dashed border-foreground" />
+              <div aria-hidden="true" className="absolute -left-[12px] top-1">
+                <div className="experience-timeline-dot h-5 w-5 rounded-full border-[3px] border-[var(--badge-border)] bg-accent shadow-[var(--timeline-dot-shadow)]" />
               </div>
 
               <div className="sketch-card group rotate-[-0.4deg] p-6 transition-transform duration-100 hover:rotate-[0.7deg] hover:bg-[var(--post-it)]">

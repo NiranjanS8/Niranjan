@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { ExternalLink, Github, Linkedin, Mail, Phone, Send } from "lucide-react";
+import CopyEmailButton from "@/components/CopyEmailButton";
 
 export default function ContactSection() {
   return (
@@ -47,22 +48,24 @@ export default function ContactSection() {
                     href: "https://www.linkedin.com/in/niranjans8/",
                   },
                 ].map((item) => (
+                  <div key={item.label} className="sketch-card group flex items-center gap-1 bg-card p-3.5 transition-transform duration-100 hover:rotate-[-0.7deg] hover:bg-[var(--post-it)] sm:p-4">
                   <a
-                    key={item.label}
                     href={item.href}
                     target={item.href.startsWith("http") ? "_blank" : undefined}
                     rel={item.href.startsWith("http") ? "noopener noreferrer" : undefined}
-                    className="sketch-card group flex items-center gap-3 bg-card p-3.5 transition-transform duration-100 hover:rotate-[-0.7deg] hover:bg-[var(--post-it)] sm:gap-4 sm:p-4"
+                    className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4"
                   >
-                    <div className="icon-badge h-12 w-12 bg-card transition-transform duration-100 group-hover:rotate-[-3deg]">
+                    <div className="icon-badge h-12 w-12 shrink-0 bg-card transition-transform duration-100 group-hover:rotate-[-3deg]">
                       <item.icon className="h-5 w-5" />
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="text-base text-foreground/60">{item.label}</p>
                       <p className="truncate text-lg sm:text-xl text-foreground">{item.value}</p>
                     </div>
-                    <ExternalLink className="h-4 w-4 text-[var(--secondary-accent)]" />
+                    <ExternalLink className="h-4 w-4 shrink-0 text-[var(--secondary-accent)]" />
                   </a>
+                  {item.label === "Email" && <CopyEmailButton email={item.value} />}
+                  </div>
                 ))}
               </div>
 

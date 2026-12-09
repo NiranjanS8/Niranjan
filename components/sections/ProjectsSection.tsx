@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import SketchHeading from "@/components/SketchHeading";
@@ -21,6 +21,37 @@ export default function ProjectsSection() {
   const [showAll, setShowAll] = useState(false);
   const [openingSlug, setOpeningSlug] = useState<string | null>(null);
   const reduceMotion = useReducedMotion();
+  const gridRef = useRef<HTMLDivElement>(null);
+  const [gridHeight, setGridHeight] = useState<number | null>(null);
+  const returnToGridAfterCollapse = useRef(false);
+
+  function scrollToProjectGrid() {
+    const grid = gridRef.current;
+    if (!grid) return;
+    grid.focus({ preventScroll: true });
+    window.scrollTo({
+      top: Math.max(0, window.scrollY + grid.getBoundingClientRect().top - 120),
+      behavior: reduceMotion ? "instant" : "smooth",
+    });
+  }
+
+  function toggleProjects() {
+    returnToGridAfterCollapse.current = showAll && !reduceMotion;
+    if (showAll) {
+      if (reduceMotion) scrollToProjectGrid();
+    }
+    setShowAll((expanded) => !expanded);
+  }
+
+  useEffect(() => {
+    const grid = gridRef.current;
+    if (!grid || !("ResizeObserver" in window)) return;
+    const observer = new ResizeObserver(([entry]) => {
+      setGridHeight(entry.contentRect.height);
+    });
+    observer.observe(grid);
+    return () => observer.disconnect();
+  }, []);
 
   const filteredProjects =
     activeFilter === "all"
@@ -52,6 +83,7 @@ export default function ProjectsSection() {
               key={option.value}
               aria-pressed={activeFilter === option.value}
               onClick={() => {
+                returnToGridAfterCollapse.current = false;
                 setActiveFilter(option.value);
                 setShowAll(false);
               }}
@@ -71,17 +103,42 @@ export default function ProjectsSection() {
           ))}
         </div>
 
-        <div className="relative grid gap-7 md:grid-cols-2 xl:grid-cols-3">
+        <motion.div
+          initial={false}
+          animate={{ height: gridHeight === null ? "auto" : gridHeight + 40 }}
+          transition={{ duration: reduceMotion ? 0 : 0.45, ease: [0.25, 0.1, 0.25, 1] }}
+          onAnimationComplete={() => {
+            if (returnToGridAfterCollapse.current) {
+              returnToGridAfterCollapse.current = false;
+              scrollToProjectGrid();
+            }
+          }}
+          className="-m-5 overflow-hidden p-5"
+        >
+        <div id="project-grid" ref={gridRef} tabIndex={-1} className="relative grid gap-7 outline-none md:grid-cols-2 xl:grid-cols-3">
           <AnimatePresence mode="popLayout" initial={false}>
-            {displayedProjects.map((project) => (
+            {displayedProjects.map((project, index) => (
               <motion.article
                 key={project.slug}
                 layout={reduceMotion ? false : "position"}
-                initial={{ opacity: reduceMotion ? 1 : 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0, pointerEvents: "none" }}
+                initial={{ opacity: reduceMotion ? 1 : 0, y: reduceMotion ? 0 : 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{
+                  opacity: 0,
+                  y: reduceMotion ? 0 : -8,
+                  pointerEvents: "none",
+                  transition: { duration: reduceMotion ? 0 : 0.18, delay: 0 },
+                }}
                 transition={{
-                  opacity: { duration: reduceMotion ? 0 : 0.16 },
+                  opacity: {
+                    duration: reduceMotion ? 0 : 0.25,
+                    delay: reduceMotion || !showAll ? 0 : Math.min(Math.max(index - 6, 0) * 0.045, 0.24),
+                  },
+                  y: {
+                    duration: reduceMotion ? 0 : 0.3,
+                    delay: reduceMotion || !showAll ? 0 : Math.min(Math.max(index - 6, 0) * 0.045, 0.24),
+                    ease: [0.16, 1, 0.3, 1],
+                  },
                   layout: {
                     duration: reduceMotion ? 0 : 0.35,
                     ease: [0.16, 1, 0.3, 1],
@@ -89,8 +146,8 @@ export default function ProjectsSection() {
                 }}
                 className="min-w-0"
               >
-                <div className={`sketch-card group flex h-full flex-col space-y-4 p-5 transition-transform duration-100 hover:rotate-1 hover:shadow-[6px_6px_0px_0px_var(--foreground)] sm:p-6 ${
-                  projects.indexOf(project) % 3 === 1 ? "post-it-card rotate-[0.7deg] tack" : "rotate-[-0.6deg] tape"
+                <div className={`sketch-card project-paper-card group flex h-full flex-col space-y-4 p-5 sm:p-6 ${
+                  projects.indexOf(project) % 3 === 1 ? "post-it-card tack" : "tape"
                 }`}>
                   <div className="flex items-start justify-between">
                     <span className="icon-badge h-12 w-12 bg-card">
@@ -207,11 +264,14 @@ export default function ProjectsSection() {
             ))}
           </AnimatePresence>
         </div>
+        </motion.div>
 
         {filteredProjects.length > 6 && (
           <div className="mt-12 flex justify-center">
             <button
-              onClick={() => setShowAll(!showAll)}
+              onClick={toggleProjects}
+              aria-expanded={showAll}
+              aria-controls="project-grid"
               className="outline-button px-8 py-3 text-lg"
             >
               {showAll ? "Show Less" : `View All Projects (${filteredProjects.length})`}

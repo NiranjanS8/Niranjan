@@ -215,6 +215,27 @@ a {
     box-shadow 180ms ease;
 }
 
+@keyframes resume-download-nudge {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  45% {
+    transform: translateY(3px);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .resume-button:focus-visible .resume-download-icon {
+    animation: resume-download-nudge 360ms ease-in-out;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .resume-button:hover .resume-download-icon {
+    animation: resume-download-nudge 360ms ease-in-out;
+  }
+}
+
 .form-input::placeholder {
   color: var(--placeholder-color);
 }
@@ -241,6 +262,63 @@ a {
 
 .post-it-card {
   background: var(--post-it);
+}
+
+@keyframes draw-experience-timeline {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0); }
+}
+
+@keyframes settle-experience-milestone {
+  from { transform: translateY(-3px) scale(0.7); }
+  to { transform: translateY(0) scale(1); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .experience-timeline-entry[data-revealed="true"] .experience-timeline-line {
+    animation: draw-experience-timeline 700ms cubic-bezier(0.25, 0.1, 0.25, 1) both;
+  }
+
+  .experience-timeline-entry[data-revealed="true"] .experience-timeline-dot {
+    animation: settle-experience-milestone 300ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+.project-paper-card {
+  --paper-rest-angle: -0.6deg;
+  transform: rotate(var(--paper-rest-angle));
+}
+
+.project-paper-card.post-it-card {
+  --paper-rest-angle: 0.7deg;
+}
+
+.project-paper-card:focus-within {
+  box-shadow: 6px 6px 0 var(--foreground);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .project-paper-card:hover {
+    box-shadow: 6px 6px 0 var(--foreground);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .project-paper-card {
+    transition:
+      transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 220ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .project-paper-card:focus-within {
+    transform: translateY(-4px) rotate(0deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+  .project-paper-card:hover {
+    transform: translateY(-4px) rotate(0deg);
+  }
 }
 
 .tape::before {
@@ -611,7 +689,7 @@ a {
 }
 
 .system-packet-horizontal {
-  animation: packet-horizontal 1.8s cubic-bezier(0.35, 0.02, 0.25, 1) infinite;
+  animation: packet-horizontal 1s cubic-bezier(0.35, 0.02, 0.25, 1) both;
 }
 
 .system-packet-dot {
@@ -647,30 +725,16 @@ a {
   color: var(--secondary-accent);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .system-node-client {
-    animation: node-breathe 3.4s ease-in-out infinite;
-  }
-
-  .system-node-api {
-    animation: node-breathe 3.4s 0.55s ease-in-out infinite;
-  }
-
-  .system-node[data-node="auth"] {
-    animation: node-breathe 3.4s 0.95s ease-in-out infinite;
-  }
-
-  .system-node[data-node="redis"] {
-    animation: node-breathe 3.4s 1.35s ease-in-out infinite;
-  }
-
-  .system-node[data-node="sql"] {
-    animation: node-breathe 3.4s 1.75s ease-in-out infinite;
-  }
-
-  .system-node[data-node="rag"] {
-    animation: node-breathe 3.4s 2.15s ease-in-out infinite;
-  }
+/* A single request sequence supplies the diagram's active node. */
+.system-sketch-board[data-flow-node="client"] [data-node="client"],
+.system-sketch-board[data-flow-node="api"] [data-node="api"],
+.system-sketch-board[data-flow-node="auth"] [data-node="auth"],
+.system-sketch-board[data-flow-node="redis"] [data-node="redis"],
+.system-sketch-board[data-flow-node="sql"] [data-node="sql"],
+.system-sketch-board[data-flow-node="rag"] [data-node="rag"] {
+  border-color: var(--accent);
+  background: var(--post-it);
+  box-shadow: 4px 4px 0 var(--foreground);
 }
 
 @media (prefers-reduced-motion: reduce) {
