@@ -9,7 +9,7 @@ export default function BackToTop() {
 
   useEffect(() => {
     const toggleVisibility = () => setIsVisible(window.scrollY > 500);
-    window.addEventListener("scroll", toggleVisibility);
+    window.addEventListener("scroll", toggleVisibility, { passive: true });
     toggleVisibility();
     return () => window.removeEventListener("scroll", toggleVisibility);
   }, []);

@@ -15,9 +15,9 @@ const kalam = Kalam({
 });
 
 export const metadata: Metadata = {
-  title: "Niranjan | Backend & AI Engineer",
+  title: "Niranjan | Backend & AI Engineer | Projects & Portfolio",
   description:
-    "Portfolio of Niranjan — Backend & AI Engineer building scalable APIs with Spring Boot and intelligent systems with LangChain, RAG pipelines, and agentic workflows.",
+    "Explore Niranjan's backend and AI projects: Spring Boot APIs, RAG pipelines, and intelligent apps built with LangChain.",
   icons: {
     icon: "/n_icon.png",
     shortcut: "/n_icon.png",

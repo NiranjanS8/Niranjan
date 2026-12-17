@@ -92,8 +92,8 @@ export default function HeroSection() {
           <motion.div initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="space-y-3">
             <h1 className="text-5xl font-bold leading-[1.05] text-foreground sm:text-6xl md:text-7xl lg:text-8xl">
               Niranjan<span className="inline-block rotate-6 text-accent">!</span>
+              <span className="mt-3 block text-2xl leading-tight text-[var(--secondary-accent)] sm:text-3xl">Backend &amp; AI Engineer</span>
             </h1>
-            <Typewriter />
           </motion.div>
 
           <motion.p
@@ -254,7 +254,7 @@ export default function HeroSection() {
               <div key={`${item.label}-${index}`} className="hero-tech-pill">
                 {item.iconUrl ? (
                   /* eslint-disable-next-line @next/next/no-img-element */
-                  <img src={item.iconUrl} alt="" className="h-4 w-4 shrink-0" loading="lazy" />
+                  <img src={item.iconUrl} alt="" aria-hidden="true" width={16} height={16} className="h-4 w-4 shrink-0" loading="lazy" />
                 ) : (
                   <Brain className="h-4 w-4 text-accent" />
                 )}
@@ -320,43 +320,5 @@ function ActivityStatus({ status: activeStatus, reduceMotion }: { status: string
         </motion.span>
       </AnimatePresence>
     </span>
-  );
-}
-
-function Typewriter() {
-  const TITLES = [
-    "Software Engineer",
-    "Backend Developer",
-    "AI Engineer",
-    "RAG Pipeline Builder",
-    "Agentic AI Developer",
-  ];
-  const [index, setIndex] = useState(0);
-  const [text, setText] = useState("");
-  const [isDeleting, setIsDeleting] = useState(false);
-
-  useEffect(() => {
-    const currentTitle = TITLES[index];
-    const typingSpeed = isDeleting ? 40 : 80;
-
-    const timeout = setTimeout(() => {
-      if (!isDeleting && text === currentTitle) {
-        setTimeout(() => setIsDeleting(true), 1500);
-      } else if (isDeleting && text === "") {
-        setIsDeleting(false);
-        setIndex((prev) => (prev + 1) % TITLES.length);
-      } else {
-        setText(currentTitle.substring(0, text.length + (isDeleting ? -1 : 1)));
-      }
-    }, text === currentTitle && !isDeleting ? 1500 : typingSpeed);
-
-    return () => clearTimeout(timeout);
-  }, [text, isDeleting, index]);
-
-  return (
-    <h2 className="text-3xl font-bold text-[var(--secondary-accent)] sm:text-4xl md:text-5xl flex items-center justify-center min-[744px]:justify-start h-[36px] sm:h-[40px] md:h-[48px]">
-      <span>{text}</span>
-      <span className="animate-pulse ml-1">|</span>
-    </h2>
   );
 }

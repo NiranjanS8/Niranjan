@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import ScrollProgress from "@/components/ScrollProgress";
 import NavBar from "@/components/NavBar";
 import BackToTop from "@/components/BackToTop";
@@ -10,6 +11,10 @@ import ProjectsSection from "@/components/sections/ProjectsSection";
 import ExperienceSection from "@/components/sections/ExperienceSection";
 import EducationSection from "@/components/sections/EducationSection";
 import ContactSection from "@/components/sections/ContactSection";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 export default function Home() {
   return (

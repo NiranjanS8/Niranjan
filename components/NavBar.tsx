@@ -29,7 +29,7 @@ export default function NavBar() {
     const isDark = document.documentElement.classList.contains("dark-theme");
     setTheme(isDark ? "dark" : "light");
 
-    const handleScroll = () => {
+    const updateScroll = () => {
       setScrolled(window.scrollY > 50);
 
       const scrollPosition = window.scrollY + 180;
@@ -45,9 +45,20 @@ export default function NavBar() {
       }
     };
 
-    window.addEventListener("scroll", handleScroll);
-    handleScroll();
-    return () => window.removeEventListener("scroll", handleScroll);
+    let frame = 0;
+    const handleScroll = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        updateScroll();
+      });
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    updateScroll();
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      window.cancelAnimationFrame(frame);
+    };
   }, []);
 
   const toggleTheme = (e: React.MouseEvent) => {
@@ -100,7 +111,7 @@ export default function NavBar() {
           </button>
 
           <div className="flex items-center gap-4">
-            <div className="hidden items-center gap-6 md:flex lg:gap-8">
+            <div className="hidden items-center gap-6 lg:flex lg:gap-8">
               {sections.map((item) => (
                 <button
                   key={item.id}
@@ -164,10 +175,12 @@ export default function NavBar() {
             </button>
 
             <button
-              className="z-50 flex h-11 w-11 items-center justify-center border-2 border-foreground bg-card p-2 text-[var(--secondary-accent)] shadow-[3px_3px_0px_0px_var(--foreground)] transition-transform duration-100 hover:rotate-[-2deg] md:hidden"
+              className="z-50 flex h-11 w-11 items-center justify-center border-2 border-foreground bg-card p-2 text-[var(--secondary-accent)] shadow-[3px_3px_0px_0px_var(--foreground)] transition-transform duration-100 hover:rotate-[-2deg] lg:hidden"
               style={{ borderRadius: "55% 45% 52% 48% / 44% 54% 46% 56%" }}
               onClick={() => setMobileMenuOpen((value) => !value)}
               aria-label="Toggle navigation"
+              aria-expanded={mobileMenuOpen}
+              aria-controls="mobile-navigation"
             >
               {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
             </button>
@@ -182,9 +195,10 @@ export default function NavBar() {
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: "100%" }}
             transition={{ type: "tween", duration: 0.3 }}
-            className="fixed inset-0 z-40 bg-background/95 md:hidden"
+            id="mobile-navigation"
+            className="fixed inset-0 z-40 overflow-y-auto bg-background/95 lg:hidden"
           >
-            <div className="flex h-full flex-col items-center justify-center gap-6 px-6">
+            <div className="flex min-h-full flex-col items-center justify-center gap-3 px-6 pb-6 pt-24">
               {sections.map((item, index) => (
                 <motion.button
                   key={item.id}

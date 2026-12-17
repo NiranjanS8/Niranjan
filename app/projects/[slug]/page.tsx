@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ExternalLink, FolderGit2, Github } from "lucide-react";
 import BackToProjects from "@/components/BackToProjects";
@@ -9,6 +10,32 @@ import type { ReactNode } from "react";
 import { getProjectBySlug, projects } from "@/lib/projects";
 
 export const revalidate = 3600;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const project = getProjectBySlug(slug);
+  if (!project) notFound();
+  return {
+    title: `${project.title} | Niranjan's Engineering Portfolio`,
+    description: project.description,
+    alternates: { canonical: `/projects/${project.slug}` },
+    openGraph: {
+      title: `${project.title} | Niranjan`,
+      description: project.description,
+      url: `/projects/${project.slug}`,
+      type: "website",
+    },
+    twitter: {
+      card: "summary",
+      title: `${project.title} | Niranjan`,
+      description: project.description,
+    },
+  };
+}
 
 export async function generateStaticParams() {
   return projects.map((project) => ({
@@ -457,11 +484,11 @@ export default async function ProjectDetailsPage({
 
         <section className="sketch-card-strong tape mt-8 p-6 sm:p-8">
           <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
-            <div>
+            <div className="min-w-0">
               <div className="icon-badge mb-4 h-14 w-14">
                 <FolderGit2 className="h-7 w-7" />
               </div>
-              <h1 className="text-5xl font-bold text-foreground">{project.title}</h1>
+              <h1 className="break-words text-3xl font-bold text-foreground sm:text-5xl">{project.title}</h1>
               <p className="mt-4 max-w-3xl text-xl leading-8 text-foreground/75">{project.description}</p>
             </div>
 

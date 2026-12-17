@@ -53,6 +53,7 @@ export default function SkillsSection() {
                         <img
                           src={iconUrl}
                           alt=""
+                          aria-hidden="true"
                           width={18}
                           height={18}
                           className="h-[18px] w-[18px] shrink-0"
