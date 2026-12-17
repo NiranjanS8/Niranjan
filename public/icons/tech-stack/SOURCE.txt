@@ -1,0 +1,4 @@
+Tech Stack Icons 3.7.10
+https://www.tech-stack-icons.com/
+MIT license — Eugenio Ciccale
+Generated with npm run sync-tech-icons.

@@ -7,56 +7,59 @@ export type SkillCategory = {
   skills: readonly string[];
 };
 
-// Devicon CDN base URL
+// Fallback for technologies not available in Tech Stack Icons.
 const devicon = (name: string, variant = "original") =>
   `https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/${name}/${name}-${variant}.svg`;
 
-// Maps skill names to their brand icon URLs
+const stackIcon = (name: string) => `/icons/tech-stack/${name}.svg`;
+
+// Prefer locally hosted Tech Stack Icons, with existing icons for missing brands.
 export const skillIconMap: Record<string, string> = {
   // Languages
-  "Java": devicon("java"),
-  "Python": devicon("python"),
-  "JavaScript": devicon("javascript"),
+  "Java": stackIcon("java"),
+  "Python": stackIcon("python"),
+  "JavaScript": stackIcon("js"),
 
   // AI Frameworks
-  "LangChain": "https://cdn.simpleicons.org/langchain/1C3C3C",
-  "LangGraph": "https://cdn.simpleicons.org/langchain/1C3C3C",
-  "LangSmith": "https://cdn.simpleicons.org/langchain/1C3C3C",
-  "FastAPI": devicon("fastapi"),
+  "LangChain": stackIcon("langchain"),
+  "LangGraph": stackIcon("langgraph"),
+  "LangSmith": stackIcon("langsmith"),
+  "FastAPI": stackIcon("fastapi"),
   "Pydantic": devicon("pydantic"),
 
   // Backend
-  "Spring Boot": devicon("spring"),
-  "Hibernate": devicon("hibernate"),
-  "Spring Security": devicon("spring"),
-  "Spring Data JPA": devicon("spring"),
+  "Spring Boot": stackIcon("spring"),
+  "Hibernate": stackIcon("hibernate"),
+  "Spring Security": stackIcon("spring"),
+  "Spring Data JPA": stackIcon("spring"),
   "RESTful APIs": "",
   "JWT Authentication": "",
 
   // Databases
-  "MySQL": devicon("mysql"),
-  "PostgreSQL": devicon("postgresql"),
-  "Redis": devicon("redis"),
+  "MySQL": stackIcon("mysql"),
+  "PostgreSQL": stackIcon("postgresql"),
+  "Redis": stackIcon("redis"),
   "Qdrant": "https://cdn.simpleicons.org/qdrant",
-  "Neo4j": devicon("neo4j"),
+  "Neo4j": stackIcon("neo4j"),
   "ChromaDB": "",
   "FAISS": "",
   "pgvector": "",
 
   // Cloud
-  "AWS (EC2, S3, RDS, IAM)": devicon("amazonwebservices", "original-wordmark"),
-  "Docker": devicon("docker"),
-  "Docker Compose": devicon("docker"),
+  "AWS": stackIcon("aws"),
+  "AWS (EC2, S3, RDS, IAM)": stackIcon("aws"),
+  "Docker": stackIcon("docker"),
+  "Docker Compose": stackIcon("docker"),
 
   // Tools
-  "Git": devicon("git"),
+  "Git": stackIcon("git"),
   "Maven": devicon("maven"),
-  "Postman": devicon("postman"),
+  "Postman": stackIcon("postman"),
 
   // Testing
   "JUnit": devicon("junit"),
   "Mockito": "",
-  "PyTest": devicon("pytest"),
+  "PyTest": stackIcon("pytest"),
 };
 
 export const skillCategories: SkillCategory[] = [

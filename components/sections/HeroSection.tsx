@@ -16,26 +16,15 @@ import {
 } from "lucide-react";
 import { scrollToSection } from "@/lib/utils";
 import SocialLinks from "@/components/SocialLinks";
+import TechIcon from "@/components/TechIcon";
+import { skillIconMap } from "@/lib/skills";
 
 type SystemNodeId = "client" | "api" | "auth" | "redis" | "sql" | "rag";
 
-const devicon = (name: string, variant = "original") =>
-  `https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/${name}/${name}-${variant}.svg`;
-
 const heroTechStack = [
-  { label: "Java", iconUrl: devicon("java") },
-  { label: "Spring Boot", iconUrl: devicon("spring") },
-  { label: "Python", iconUrl: devicon("python") },
-  { label: "LangChain", iconUrl: "https://cdn.simpleicons.org/langchain/1C3C3C" },
-  { label: "FastAPI", iconUrl: devicon("fastapi") },
-  { label: "RAG", iconUrl: "" },
-  { label: "PostgreSQL", iconUrl: devicon("postgresql") },
-  { label: "Redis", iconUrl: devicon("redis") },
-  { label: "Vector DBs", iconUrl: "" },
-  { label: "JavaScript", iconUrl: devicon("javascript") },
-  { label: "Docker", iconUrl: devicon("docker") },
-  { label: "AWS", iconUrl: devicon("amazonwebservices", "original-wordmark") },
-] as const;
+  "Java", "Spring Boot", "Python", "LangChain", "FastAPI", "RAG",
+  "PostgreSQL", "Redis", "Vector DBs", "JavaScript", "Docker", "AWS",
+].map((label) => ({ label, iconUrl: skillIconMap[label] }));
 
 const nodeStatus: Record<SystemNodeId, string> = {
   client: "request queued",
@@ -253,8 +242,7 @@ export default function HeroSection() {
             {[...heroTechStack, ...heroTechStack].map((item, index) => (
               <div key={`${item.label}-${index}`} className="hero-tech-pill">
                 {item.iconUrl ? (
-                  /* eslint-disable-next-line @next/next/no-img-element */
-                  <img src={item.iconUrl} alt="" aria-hidden="true" width={16} height={16} className="h-4 w-4 shrink-0" loading="lazy" />
+                  <TechIcon src={item.iconUrl} size={16} />
                 ) : (
                   <Brain className="h-4 w-4 text-accent" />
                 )}

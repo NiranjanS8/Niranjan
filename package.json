@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "sync-readmes": "node scripts/sync-readmes.mjs",
-    "clean": "powershell -Command \"if (Test-Path .next) { Remove-Item -LiteralPath .next -Recurse -Force }\""
+    "clean": "powershell -Command \"if (Test-Path .next) { Remove-Item -LiteralPath .next -Recurse -Force }\"",
+    "sync-tech-icons": "node scripts/sync-tech-icons.mjs"
   },
   "dependencies": {
     "framer-motion": "^12.6.2",
@@ -25,6 +26,7 @@
     "@types/react-dom": "^19.0.4",
     "postcss": "^8.5.3",
     "tailwindcss": "^4.1.4",
+    "tech-stack-icons": "^3.7.10",
     "typescript": "^5.8.2"
   }
 }

@@ -357,6 +357,11 @@ a {
   box-shadow: var(--chip-shadow);
 }
 
+.tech-icon-dark { display: none; }
+.dark-theme .tech-icon-light { display: none; }
+.dark-theme .tech-icon-dark { display: block; }
+.dark-theme .tech-icon-dark[src$="/mysql-dark.svg"] { filter: brightness(2.5); }
+
 .icon-badge {
   display: inline-flex;
   align-items: center;
@@ -821,11 +826,6 @@ a {
   42% {
     box-shadow: 4px 4px 0px 0px rgba(255, 77, 77, 0.28);
   }
-}
-
-.dark-theme .hero-tech-pill img[src*="amazonwebservices"],
-.dark-theme .hero-tech-pill img[src*="langchain"] {
-  filter: invert(1) brightness(1.8);
 }
 
 /* ── View Transitions circular reveal ── */

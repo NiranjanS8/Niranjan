@@ -1,6 +1,7 @@
 "use client";
 
 import { motion } from "framer-motion";
+import TechIcon from "@/components/TechIcon";
 import SketchHeading from "@/components/SketchHeading";
 import { Layers } from "lucide-react";
 import { skillCategories, skillIconMap } from "@/lib/skills";
@@ -48,21 +49,7 @@ export default function SkillsSection() {
                       key={skill}
                       className="sketch-chip flex items-center gap-1.5 px-3 py-1 text-base transition-transform duration-100 hover:rotate-[-1deg] hover:bg-card"
                     >
-                      {iconUrl && (
-                        /* eslint-disable-next-line @next/next/no-img-element */
-                        <img
-                          src={iconUrl}
-                          alt=""
-                          aria-hidden="true"
-                          width={18}
-                          height={18}
-                          className="h-[18px] w-[18px] shrink-0"
-                          loading="lazy"
-                          onError={(e) => {
-                            (e.currentTarget as HTMLImageElement).style.display = "none";
-                          }}
-                        />
-                      )}
+                      {iconUrl && <TechIcon src={iconUrl} />}
                       {skill}
                     </span>
                   );
